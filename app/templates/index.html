@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Zgłoszenia – System usterek kampusu</title>
+</head>
+<body>
+  <h1>System zgłaszania usterek infrastruktury kampusu</h1>
+
+  <p>
+    Zalogowany jako: <strong>{{ session.username }}</strong>
+    (rola: <code>{{ session.role }}</code>)
+  </p>
+  <form method="post" action="/logout">
+    <button type="submit">Wyloguj</button>
+  </form>
+
+  <hr>
+
+  <h2>Nowe zgłoszenie</h2>
+  <form method="post" action="/issues">
+    <p>
+      <label for="title">Tytuł:</label><br>
+      <input id="title" name="title" type="text" required maxlength="150">
+    </p>
+    <p>
+      <label for="location">Lokalizacja:</label><br>
+      <input id="location" name="location" type="text" required maxlength="150">
+    </p>
+    <p>
+      <label for="description">Opis:</label><br>
+      <textarea id="description" name="description" rows="3" cols="40"></textarea>
+    </p>
+    <button type="submit">Dodaj zgłoszenie</button>
+  </form>
+
+  <hr>
+
+  <h2>Lista zgłoszeń</h2>
+  <table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Tytuł</th>
+        <th>Opis</th>
+        <th>Lokalizacja</th>
+        <th>Status</th>
+        <th>Zgłosił</th>
+        <th>Data</th>
+        {% if session.role == 'admin' %}
+          <th>Zmiana statusu</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for issue in issues %}
+        <tr>
+          <td>{{ issue[0] }}</td>
+          <td>{{ issue[1] }}</td>
+          <td>{{ issue[2] }}</td>
+          <td>{{ issue[3] }}</td>
+          <td><strong>{{ issue[4] }}</strong></td>
+          <td>{{ issue[5] or '-' }}</td>
+          <td>{{ issue[6].strftime('%Y-%m-%d %H:%M') if issue[6] else '-' }}</td>
+          {% if session.role == 'admin' %}
+            <td>
+              <form method="post" action="/issues/{{ issue[0] }}/status">
+                <select name="status">
+                  {% for s in statuses %}
+                    <option value="{{ s }}" {% if s == issue[4] %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit">Zapisz</button>
+              </form>
+            </td>
+          {% endif %}
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="8">Brak zgłoszeń.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <hr>
+  <footer>
+    <small>Instancja: {{ instance_name }}</small>
+  </footer>
+</body>
+</html>
